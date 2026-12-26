@@ -7,6 +7,21 @@ import { Icon } from "../Icon";
 
 const R = 46;
 
+/**
+ * The hand button acts when the finger lands, so what it opens appears under a finger that is still down.
+ * Lifting it would then count as a tap on whatever is there ("Call friends" in the bar menu), so that one tap is dropped.
+ */
+function swallowTap(pointer: number) {
+  let timer = 0;
+  const click = (e: MouseEvent) => { if (e.detail === 0) return; e.preventDefault(); e.stopPropagation(); stop(); }; // detail 0 is a keyboard press
+  const lift = (e: PointerEvent) => { if (e.pointerId === pointer) timer = window.setTimeout(stop, 350); };
+  const next = (e: PointerEvent) => { if (e.pointerId !== pointer || timer) stop(); };
+  const stop = () => { clearTimeout(timer); removeEventListener("click", click, true); removeEventListener("pointerup", lift, true); removeEventListener("pointercancel", lift, true); removeEventListener("pointerdown", next, true); };
+  addEventListener("click", click, true); addEventListener("pointerup", lift, true); addEventListener("pointercancel", lift, true);
+  // Not until this press is over, or it would hear itself.
+  setTimeout(() => { if (!timer) addEventListener("pointerdown", next, true); });
+}
+
 export function TouchControls() {
   const knob = useRef<HTMLDivElement>(null);
   const origin = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -29,7 +44,7 @@ export function TouchControls() {
       </div>
       <div className="touchbtns">
         <button className="touchbtn" onPointerDown={() => { input.jump = true; }} aria-label="Jump"><Icon name="up" size={24} /></button>
-        <button className={`touchbtn is-main ${near ? "is-hot" : ""}`} onPointerDown={(e) => { e.preventDefault(); interactNearest(); }} aria-label="Use"><Icon name="tap" size={30} /></button>
+        <button className={`touchbtn is-main ${near ? "is-hot" : ""}`} onPointerDown={(e) => { e.preventDefault(); swallowTap(e.pointerId); interactNearest(); }} aria-label="Use"><Icon name="tap" size={30} /></button>
       </div>
     </>
   );

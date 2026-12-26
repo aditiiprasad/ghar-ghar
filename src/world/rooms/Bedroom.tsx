@@ -18,6 +18,7 @@ import { tex } from "../lib/textures";
 import { PotPlant } from "../outdoors/plants";
 import { block, Frame, Mirror, Room } from "./kit";
 import { TvSet } from "./living/furniture";
+import { Telephone } from "./living/Telephone";
 
 const BED: [number, number] = [-6.95, -16.9];
 /** A second television, between the mirror and the CD tower. The beanbag is its sofa. */
@@ -55,7 +56,7 @@ export default function Bedroom() {
           <Ball s={0.2} k={[1, 0.95, 0.9]} p={[0, 0.54, 0.15]} c="#e2b795" rough={1} /><Ball s={0.15} p={[0.02, 0.79, 0.15]} c="#e2b795" rough={1} />{[-1, 1].map((k) => <Ball key={k} s={0.05} k={[1, 2.6, 0.7]} p={[0, 0.99, 0.15 + k * 0.07]} c="#e2b795" rough={1} />)}{[-1, 1].map((k) => <Ball key={k} s={0.016} p={[0.158, 0.82, 0.15 + k * 0.05]} c="#4a3a30" />)}
           <Ball s={0.16} p={[0.1, 0.5, -0.22]} c="#a5f3d0" rough={1} />{[-1, 1].map((k) => <Ball key={k} s={0.045} p={[0.16, 0.63, -0.22 + k * 0.08]} c="#ffffff" />)}{[-1, 1].map((k) => <Ball key={k} s={0.02} p={[0.198, 0.635, -0.22 + k * 0.08]} c="#4a3a30" />)}</group>
         {/* CD tower */}
-        <group position={[-0.55, 0, -20.2]}><Box s={[0.42, 0.9, 0.7]} b={0.015} p={[0, 0.47, 0]} {...teak()} />{Array.from({ length: 24 }, (_, i) => <Box key={i} s={[0.02, 0.2, 0.05]} b={0} p={[-0.215, 0.25 + Math.floor(i / 8) * 0.26, -0.25 + (i % 8) * 0.07]} c={["#e2b795", "#8fd9ff", "#ffe27a", "#b7c3a3", "#a5f3d0"][(i * 3) % 5]} />)}<PotPlant p={[0, 0.92, 0]} k={0.5} /></group>
+        <group position={[-0.55, 0, -20.2]}><Box s={[0.42, 0.9, 0.7]} b={0.015} p={[0, 0.47, 0]} {...teak()} />{Array.from({ length: 24 }, (_, i) => <Box key={i} s={[0.02, 0.2, 0.05]} b={0} p={[-0.215, 0.25 + Math.floor(i / 8) * 0.26, -0.25 + (i % 8) * 0.07]} c={["#e2b795", "#8fd9ff", "#ffe27a", "#b7c3a3", "#a5f3d0"][(i * 3) % 5]} />)}<PotPlant p={[0, 0.92, -0.22]} k={0.42} /></group>
         {/* television on its own little cabinet, tapes underneath */}
         <group position={[TV[0], 0, TV[2]]} rotation={[0, Math.PI, 0]}>
           <Box s={[0.5, 0.035, 1.3]} b={0.01} p={[0, 0.56, 0]} {...walnut()} /><Box s={[0.46, 0.03, 1.22]} b={0.006} p={[0, 0.14, 0]} {...teak()} />{[-0.6, 0, 0.6].map((z) => <Box key={z} s={[0.46, 0.42, 0.03]} b={0.006} p={[0, 0.34, z]} {...teak()} />)}<Box s={[0.02, 0.42, 1.2]} b={0} p={[-0.22, 0.34, 0]} {...walnut()} />
@@ -116,7 +117,7 @@ export default function Bedroom() {
         </Batch>
         <Mirror p={[-0.281, 1.42, -17.2]} r={[0, -Math.PI / 2, 0]} s={[0.94, 0.94]} near={3} round />
       </OnWall>
-      <Television {...place} />
+      <Television {...place} /><Telephone id="landline-bedroom" at={[-0.56, 0.922, -20.05]} diary={false} />
       <Mobile />
     </Room>
   );

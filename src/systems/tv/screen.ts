@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { funFacts } from "@/config/fun";
 import { currentSong, songsOf, useRadio } from "@/store/radio";
 import { useGame } from "@/store/game";
 import { useLive } from "@/store/live";
@@ -31,13 +30,6 @@ const wrapText = (c: Ctx, s: string, x: number, y: number, size: number, color: 
   lines.forEach((l, i) => text(c, l, x, y + (i - (lines.length - 1) / 2) * size * 1.15, size, color));
 };
 const fill = (c: Ctx, a: string, b: string) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); };
-
-const ads = [
-  { a: "FUZZY-O's", b: "the cereal with 30% more membership function", c1: "#ff7ab8", c2: "#ffd36e" },
-  { a: "DIAL-UP DELUXE", b: "download one (1) song in just four hours!", c1: "#3f6ff0", c2: "#8fe3ff" },
-  { a: "BUG-B-GONE", b: "works on 3 out of 7 bugs. creates 2 more.", c1: "#1f9d6b", c2: "#d9ff8f" },
-  { a: "SEGFAULT SPA", b: "relax. nothing is where you left it.", c1: "#7b4fd6", c2: "#ffc4ec" },
-];
 
 const game = { x: W / 2, stars: [] as { x: number; y: number; v: number; bad: boolean }[], score: 0, best: 0, lives: 3, next: 0 };
 
@@ -231,28 +223,6 @@ export const channels: Channel[] = [
       c.save(); c.translate(70, 78); c.rotate(live ? t * 2.4 : 0); c.fillStyle = "#111"; c.beginPath(); c.arc(0, 0, 46, 0, 7); c.fill(); c.strokeStyle = "#333"; for (let i = 20; i < 45; i += 5) { c.beginPath(); c.arc(0, 0, i, 0, 7); c.stroke(); } c.fillStyle = `hsl(${hue} 85% 62%)`; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill(); c.fillStyle = "#fff"; c.fillRect(6, -2, 7, 4); c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fill(); c.restore();
       text(c, live ? "NOW PLAYING" : "RADIO IS RESTING", 130, 46, 17, "#ffe27a", "left"); wrapLeft(c, song.title, 130, 72, 24, "#fff", 178); wrapLeft(c, song.artist, 130, 108, 15, "#cfd6ff", 180);
       text(c, live ? `track ${index + 1} of ${songsOf(r.list).length}` : "press PLAY on the remote", W / 2, 224, 17, "#fff");
-    },
-  },
-  {
-    name: "Ad Break",
-    draw: (c, t) => {
-      // Every other slot is a public service announcement of doubtful value.
-      const slot = Math.floor(t / 5.5), ad = ads[(slot >> 1) % ads.length];
-      if (slot % 2) {
-        fill(c, "#182a63", "#3f6ff0"); c.strokeStyle = "rgba(143,227,255,.35)"; c.lineWidth = 1;
-        for (let i = 0; i < 12; i++) { const y = 150 + ((i * 14 + t * 20) % 100); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.moveTo(W / 2, 140); c.lineTo(W / 2 + (i - 5.5) * 90, H); c.stroke(); }
-        text(c, "DID YOU KNOW?", W / 2, 32, 24, "#ffe27a"); wrapText(c, funFacts[(slot >> 1) % funFacts.length], W / 2, 108, 24, "#ffffff", W - 44);
-        return;
-      }
-      c.fillStyle = ad.c1; c.fillRect(0, 0, W, H);
-      c.save(); c.translate(W / 2, H / 2); c.rotate(t * 0.4); c.fillStyle = ad.c2;
-      for (let i = 0; i < 10; i++) { c.rotate(0.6283); c.beginPath(); c.moveTo(0, 0); c.lineTo(300, -45); c.lineTo(300, 45); c.fill(); }
-      c.restore();
-      c.save(); c.translate(W / 2, 88); c.rotate(-0.07); const k = 1 + Math.sin(t * 5) * 0.04; c.scale(k, k);
-      c.lineWidth = 9; c.strokeStyle = "#2a1650"; c.lineJoin = "round"; c.font = `38px ${font("display")}`; c.textAlign = "center"; c.textBaseline = "middle"; c.strokeText(ad.a, 0, 0); c.fillStyle = "#fff"; c.fillText(ad.a, 0, 0); c.restore();
-      c.fillStyle = "#2a1650"; c.fillRect(20, 142, W - 40, 58);
-      wrapText(c, ad.b, W / 2, 171, 20, "#ffffff", W - 70);
-      text(c, "*side effects may include CSS", W / 2, 222, 13, "#2a1650");
     },
   },
   {
