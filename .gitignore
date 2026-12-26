@@ -1,0 +1,24 @@
+# installed or generated
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.vercel
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# editor and AI tool files: `next dev` rewrites AGENTS.md by itself
+.claude/
+AGENTS.md
+CLAUDE.md
+.vscode/
+.idea/
+
+# original reference photos (family, home, address): the cropped copies the site uses are in public/photos
+data_given_by_me/
+Screenshot*.png

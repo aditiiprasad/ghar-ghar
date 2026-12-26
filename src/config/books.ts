@@ -1,0 +1,92 @@
+/**
+ * Aditi's Goodreads export, book for book: titles, authors, ratings and dates are hers.
+ * `look` is the spine and cover: background and lettering (no cover images were supplied, so covers are drawn).
+ * Add `hidden: true` to keep a book off the shelf and out of the browser.
+ */
+export type Shelf = "read" | "currently-reading" | "to-read" | "did-not-finish";
+export interface Book {
+  title: string; series?: string; by: string;
+  /** Goodreads average, and her own stars if she rated it */
+  avg: number; mine?: number;
+  shelf: Shelf; read?: string; added: string;
+  look: [bg: string, fg: string]; hidden?: boolean;
+}
+
+const all: Book[] = [
+  { title: "Final Offer", series: "Dreamland Billionaires #3", by: "Lauren Asher", avg: 4.17, shelf: "to-read", added: "May 18, 2024", look: ["#a8456a", "#fff0e0"] },
+  { title: "Wrong", series: "Cafe #1", by: "Jana Aston", avg: 3.81, shelf: "to-read", added: "Aug 11, 2023", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "Emma", by: "Jane Austen", avg: 4.05, mine: 5, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#c9a26a", "#3a2018"] },
+  { title: "Persuasion", by: "Jane Austen", avg: 4.15, shelf: "to-read", added: "Aug 05, 2023", look: ["#6f94a8", "#ffffff"] },
+  { title: "Pride and Prejudice", by: "Jane Austen", avg: 4.3, mine: 5, shelf: "read", read: "Jan 2015", added: "Aug 05, 2023", look: ["#b5673f", "#fff3dc"] },
+  { title: "2 States: The Story of My Marriage", by: "Chetan Bhagat", avg: 3.44, mine: 4, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#8c3b3b", "#f3dfb8"] },
+  { title: "400 Days", by: "Chetan Bhagat", avg: 3.8, mine: 4, shelf: "read", read: "Jan 2022", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "Five Point Someone: What Not to Do at IIT", by: "Chetan Bhagat", avg: 3.43, mine: 3, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#b5673f", "#fff3dc"] },
+  { title: "Half Girlfriend", by: "Chetan Bhagat", avg: 3.13, mine: 1, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#234b43", "#e9cf8e"] },
+  { title: "One Arranged Murder", by: "Chetan Bhagat", avg: 3.64, mine: 3, shelf: "read", read: "Jan 2022", added: "Aug 05, 2023", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "One Indian Girl", by: "Chetan Bhagat", avg: 3.3, mine: 3, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "One Night at the Call Center", by: "Chetan Bhagat", avg: 2.54, mine: 3, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#2f3f52", "#e8d9a8"] },
+  { title: "Revolution 2020: Love, Corruption, Ambition", by: "Chetan Bhagat", avg: 3.12, mine: 3, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "The 3 Mistakes of My Life", by: "Chetan Bhagat", avg: 3.07, mine: 4, shelf: "read", read: "Aug 2017", added: "Aug 05, 2023", look: ["#efe6d6", "#2f4f6b"] },
+  { title: "The Girl in Room 105", by: "Chetan Bhagat", avg: 3.57, mine: 4, shelf: "read", read: "Jan 2018", added: "Aug 05, 2023", look: ["#c9a26a", "#3a2018"] },
+  { title: "The Mystery of the Hidden House: Book 6", by: "Enid Blyton", avg: 4.07, mine: 3, shelf: "read", read: "Jan 2015", added: "Aug 05, 2023", look: ["#234b43", "#e9cf8e"] },
+  { title: "Jane Eyre", by: "Charlotte Brontë", avg: 4.16, shelf: "to-read", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "Tangled", series: "Tangled #1", by: "Emma Chase", avg: 4.03, shelf: "to-read", added: "Aug 11, 2023", look: ["#1f2b3d", "#d9b56b"] },
+  { title: "The Sinful King", series: "Naughty Royals #1", by: "Claire Contreras", avg: 3.61, mine: 3, shelf: "read", read: "Feb 2023", added: "Aug 05, 2023", look: ["#2f3f52", "#e8d9a8"] },
+  { title: "Bared to You", series: "Crossfire #1", by: "Sylvia Day", avg: 4.12, shelf: "to-read", added: "Aug 05, 2023", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "The Palace of Illusions", by: "Chitra Banerjee Divakaruni", avg: 4.2, shelf: "to-read", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "Fake Empire", series: "Kensingtons #1", by: "C.W. Farnsworth", avg: 3.85, mine: 4, shelf: "read", read: "Jan 2023", added: "Aug 05, 2023", look: ["#1f2b3d", "#d9b56b"] },
+  { title: "Kiss Now, Lie Later", series: "Rival Love #1", by: "C.W. Farnsworth", avg: 4.0, shelf: "to-read", added: "Aug 05, 2023", look: ["#efe6d6", "#2f4f6b"] },
+  { title: "438 Days: An Extraordinary True Story of Survival at Sea", by: "Jonathan Franklin", avg: 4.34, shelf: "to-read", added: "Aug 05, 2023", look: ["#2f3f52", "#e8d9a8"] },
+  { title: "Turbulence", by: "Whitney G.", avg: 4.17, shelf: "to-read", added: "Aug 05, 2023", look: ["#b5673f", "#fff3dc"] },
+  { title: "One Call Away", by: "Emily Goodwin", avg: 4.16, shelf: "to-read", added: "Aug 05, 2023", look: ["#c9a26a", "#3a2018"] },
+  { title: "Homo Deus: A History of Tomorrow", by: "Yuval Noah Harari", avg: 4.18, shelf: "to-read", added: "Aug 05, 2023", look: ["#2b2624", "#e7d6b2"] },
+  { title: "Sapiens: A Brief History of Humankind", by: "Yuval Noah Harari", avg: 4.32, shelf: "did-not-finish", added: "Aug 05, 2023", look: ["#234b43", "#e9cf8e"] },
+  { title: "Happy Place", by: "Emily Henry", avg: 3.93, shelf: "to-read", added: "May 18, 2024", look: ["#2b2624", "#e7d6b2"] },
+  { title: "It Ends with Us", series: "It Ends with Us #1", by: "Colleen Hoover", avg: 4.06, shelf: "to-read", added: "Nov 09, 2024", look: ["#b5673f", "#fff3dc"] },
+  { title: "Ugly Love", by: "Colleen Hoover", avg: 3.98, mine: 1, shelf: "read", read: "Aug 03, 2023", added: "Aug 05, 2023", look: ["#e9dcc0", "#8a2f26"] },
+  { title: "King of Wrath", series: "Kings of Sin #1", by: "Ana Huang", avg: 4.03, mine: 2, shelf: "read", read: "Feb 2023", added: "Aug 10, 2024", look: ["#d98a26", "#4a1a10"] },
+  { title: "King of Pride", series: "Kings of Sin #2", by: "Ana Huang", avg: 3.89, shelf: "to-read", added: "May 18, 2024", look: ["#efe6d6", "#2f4f6b"] },
+  { title: "Twisted Love", series: "Twisted #1", by: "Ana Huang", avg: 3.7, mine: 2, shelf: "read", read: "Jul 2023", added: "Aug 05, 2023", look: ["#7a1f1a", "#f3d9a0"] },
+  { title: "Twisted Games", series: "Twisted #2", by: "Ana Huang", avg: 4.07, shelf: "to-read", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "Twisted Hate", series: "Twisted #3", by: "Ana Huang", avg: 3.93, mine: 2, shelf: "read", read: "Jul 2023", added: "Aug 05, 2023", look: ["#1f2b3d", "#d9b56b"] },
+  { title: "Twisted Lies", series: "Twisted #4", by: "Ana Huang", avg: 4.14, shelf: "to-read", added: "Aug 05, 2023", look: ["#a8456a", "#fff0e0"] },
+  { title: "Cruel King", series: "Royal Elite #0", by: "Rina Kent", avg: 3.88, shelf: "to-read", added: "May 18, 2024", look: ["#c9a26a", "#3a2018"] },
+  { title: "Deviant King", series: "Royal Elite #1", by: "Rina Kent", avg: 3.89, shelf: "to-read", added: "May 18, 2024", look: ["#efe6d6", "#2f4f6b"] },
+  { title: "Steel Princess", series: "Royal Elite #2", by: "Rina Kent", avg: 3.96, shelf: "to-read", added: "May 18, 2024", look: ["#6f94a8", "#ffffff"] },
+  { title: "Twisted Kingdom", series: "Royal Elite #3", by: "Rina Kent", avg: 4.09, shelf: "to-read", added: "May 18, 2024", look: ["#2b2624", "#e7d6b2"] },
+  { title: "Black Knight", series: "Royal Elite #4", by: "Rina Kent", avg: 3.9, shelf: "to-read", added: "May 18, 2024", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "Vicious Prince", series: "Royal Elite #5", by: "Rina Kent", avg: 4.09, shelf: "to-read", added: "May 18, 2024", look: ["#d98a26", "#4a1a10"] },
+  { title: "Ruthless Empire", series: "Royal Elite #6", by: "Rina Kent", avg: 4.11, shelf: "to-read", added: "Aug 05, 2023", look: ["#6f94a8", "#ffffff"] },
+  { title: "Royal Elite Epilogue", series: "Royal Elite #7", by: "Rina Kent", avg: 3.99, shelf: "to-read", added: "May 18, 2024", look: ["#6f7f5b", "#fbf5e0"] },
+  { title: "Diary of a Wimpy Kid", series: "Diary of a Wimpy Kid #1", by: "Jeff Kinney", avg: 3.99, mine: 3, shelf: "read", read: "Jan 2014", added: "Aug 05, 2023", look: ["#b3202a", "#ffffff"] },
+  { title: "Rodrick Rules", series: "Diary of a Wimpy Kid #2", by: "Jeff Kinney", avg: 4.16, mine: 2, shelf: "read", read: "Jan 2014", added: "Aug 05, 2023", look: ["#2d5fa8", "#ffffff"] },
+  { title: "The Last Straw", series: "Diary of a Wimpy Kid #3", by: "Jeff Kinney", avg: 4.14, mine: 2, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#3f8a3f", "#ffffff"] },
+  { title: "Dog Days", series: "Diary of a Wimpy Kid #4", by: "Jeff Kinney", avg: 4.17, mine: 3, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#e7b52a", "#3a2a18"] },
+  { title: "The Ugly Truth", series: "Diary of a Wimpy Kid #5", by: "Jeff Kinney", avg: 4.18, mine: 2, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#7b4a9a", "#ffffff"] },
+  { title: "Cabin Fever", series: "Diary of a Wimpy Kid #6", by: "Jeff Kinney", avg: 4.23, mine: 3, shelf: "read", read: "Jan 2015", added: "Aug 05, 2023", look: ["#5aa7c9", "#ffffff"] },
+  { title: "The Third Wheel", series: "Diary of a Wimpy Kid #7", by: "Jeff Kinney", avg: 4.19, mine: 4, shelf: "read", read: "Dec 2012", added: "Aug 05, 2023", look: ["#d9789a", "#ffffff"] },
+  { title: "Hard Luck", series: "Diary of a Wimpy Kid #8", by: "Jeff Kinney", avg: 4.25, mine: 2, shelf: "read", read: "Jan 2013", added: "Aug 05, 2023", look: ["#3c3f8a", "#ffffff"] },
+  { title: "The Long Haul", series: "Diary of a Wimpy Kid #9", by: "Jeff Kinney", avg: 4.31, mine: 2, shelf: "read", read: "Jan 2015", added: "Aug 05, 2023", look: ["#e0a03a", "#3a2a18"] },
+  { title: "Old School", series: "Diary of a Wimpy Kid #10", by: "Jeff Kinney", avg: 4.28, mine: 4, shelf: "read", read: "May 16, 2016", added: "Aug 05, 2023", look: ["#7a7f86", "#ffffff"] },
+  { title: "Do-It-Yourself Book", by: "Jeff Kinney", avg: 4.16, mine: 5, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#b5673f", "#fff3dc"] },
+  { title: "Brutal Prince", series: "Brutal Birthright #1", by: "Sophie Lark", avg: 3.72, mine: 2, shelf: "read", read: "Jul 2023", added: "Aug 05, 2023", look: ["#2f3f52", "#e8d9a8"] },
+  { title: "Jane Austen's Manfield Park", by: "Tim Luscombe", avg: 3.74, shelf: "to-read", added: "Aug 05, 2023", look: ["#1f2b3d", "#d9b56b"] },
+  { title: "Consider Me", series: "Playing For Keeps #1", by: "Becka Mack", avg: 3.8, mine: 1, shelf: "read", read: "Feb 2023", added: "Aug 05, 2023", look: ["#b5673f", "#fff3dc"] },
+  { title: "The Devious Husband", series: "The Windsors #6", by: "Catharina Maura", avg: 4.17, shelf: "currently-reading", added: "Aug 23, 2026", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "It Started With a Friend Request", by: "Sudeep Nagarkar", avg: 3.58, mine: 2, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#a8456a", "#fff0e0"] },
+  { title: "Asura: Tale Of The Vanquished, The Story of Ravana and His People", by: "Anand Neelakantan", avg: 3.72, shelf: "to-read", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "My Fault", series: "Culpable #1", by: "Mercedes Ron", avg: 3.73, shelf: "to-read", added: "Aug 05, 2023", look: ["#e9dcc0", "#8a2f26"] },
+  { title: "Fifty Years of Silence: The Extraordinary Memoir of a War Rape Survivor", by: "Jan Ruff-O'Herne", avg: 4.15, shelf: "to-read", added: "Aug 05, 2023", look: ["#8c3b3b", "#f3dfb8"] },
+  { title: "Everyone Has A Story", by: "Savi Sharma", avg: 3.33, mine: 2, shelf: "read", read: "Jan 2018", added: "Aug 05, 2023", look: ["#7a1f1a", "#f3d9a0"] },
+  { title: "Austen: Persuasion", by: "Judy Simons", avg: 4.49, shelf: "to-read", added: "Aug 05, 2023", look: ["#1f2b3d", "#d9b56b"] },
+  { title: "Can Love Happen Twice?", by: "Ravinder Singh", avg: 3.3, mine: 2, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#e9dcc0", "#8a2f26"] },
+  { title: "I Too Had a Love Story", by: "Ravinder Singh", avg: 3.64, mine: 2, shelf: "read", read: "Jan 2016", added: "Aug 05, 2023", look: ["#5b2c4a", "#f0cfd9"] },
+  { title: "Black Ties & White Lies", series: "Black Tie Billionaires #1", by: "Kat Singleton", avg: 3.79, shelf: "to-read", added: "Aug 05, 2023", look: ["#d98a26", "#4a1a10"] },
+  { title: "yes i have been to hell", by: "junaid tagala", avg: 3.0, mine: 4, shelf: "read", read: "Jan 2017", added: "Aug 05, 2023", look: ["#efe6d6", "#2f4f6b"] },
+  { title: "The Right Move", series: "Windy City #2", by: "Liz Tomforde", avg: 4.37, mine: 2, shelf: "read", read: "Aug 2023", added: "Aug 05, 2023", look: ["#1f2b3d", "#d9b56b"] },
+  { title: "The Immortals of Meluha", series: "Shiva Trilogy #1", by: "Amish Tripathi", avg: 4.14, shelf: "to-read", added: "Aug 05, 2023", look: ["#3f6b63", "#f4ead2"] },
+  { title: "The Secret of the Nagas", series: "Shiva Trilogy #2", by: "Amish Tripathi", avg: 4.11, shelf: "to-read", added: "Aug 05, 2023", look: ["#234b43", "#e9cf8e"] },
+  { title: "The Oath of the Vayuputras", series: "Shiva Trilogy #3", by: "Amish Tripathi", avg: 3.85, shelf: "to-read", added: "Aug 05, 2023", look: ["#c9a26a", "#3a2018"] },
+  { title: "The Bhagavad Gita", by: "Krishna-Dwaipayana Vyasa", avg: 4.19, mine: 5, shelf: "read", read: "Jan 2013", added: "Aug 05, 2023", look: ["#234b43", "#e9cf8e"] },
+];
+export const books = all.filter((b) => !b.hidden);
