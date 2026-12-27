@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { roomById, WALL_T, type Opening, type RoomId, type WallDef } from "@/config/house";
+import { roomById, WALL_T, type Opening, type RoomId, type Side, type WallDef } from "@/config/house";
 import { useHome } from "@/store/home";
 import { sfx } from "@/systems/audio/engine";
 import { useInteractable } from "@/systems/interactions";
@@ -11,7 +11,7 @@ import { curtainId, litByRoom } from "../lib/roomLight";
 import { curtainFor } from "./looks";
 
 const ROD_Y = 2.6, HALF = WALL_T / 2;
-const CORD: [number, number, number] = [7.95, 1.3, -6.5], stairwell: Record<string, [number, number, number]> = { [curtainId("stairs", "front-stairs", 6.98)]: CORD, [curtainId("stairs", "stairs-west", -3.4)]: CORD, [curtainId("hall", "east-hall", -3.4)]: CORD };
+const CORD: [number, number, number] = [7.95, 1.3, -5.35], stairwell: Record<string, [number, number, number]> = { [curtainId("stairs", "front-stairs", 6.98)]: CORD, [curtainId("hall", "east-hall", -3.4)]: CORD };
 /** The stove sits right under the kitchen's side window; reach for the cord beside it. */
 const KITCHEN = curtainId("kitchen", "kitchen-east", -2.4), KITCHEN_CORD: [number, number, number] = [1.75, 1.55, -1.25];
 
@@ -59,8 +59,8 @@ export interface CurtainSide { wall: WallDef; o: Opening; room: RoomId; k: 1 | -
 const size = ({ o, room, k }: CurtainSide) => ({ end: curtainFor[room]!.short ? 0.96 : 0.13, edge: o.width / 2 + 0.2, z: k * (HALF + 0.115) });
 
 /** Every indoor side of a wall's windows. Side 0 is local -z, side 1 is local +z. */
-export const curtainSides = (wall: WallDef, sides: [RoomId | "out", RoomId | "out"]): CurtainSide[] =>
-  wall.openings.filter((o) => o.kind === "window").flatMap((o) => sides.flatMap((room, i) => (room === "out" || !roomById[room].indoor || !curtainFor[room] ? [] : [{ wall, o, room, k: (i ? 1 : -1) as 1 | -1 }])));
+export const curtainSides = (wall: WallDef, sides: [Side, Side]): CurtainSide[] =>
+  wall.bare ? [] : wall.openings.filter((o) => o.kind === "window").flatMap((o) => sides.flatMap((room, i) => (room === "out" || room === "stone" || !roomById[room].indoor || !curtainFor[room] ? [] : [{ wall, o, room, k: (i ? 1 : -1) as 1 | -1 }])));
 
 /** The fixed part: rod, finials, brackets. Goes into the wall's batch. */
 export function CurtainRod(side: CurtainSide) {
@@ -80,7 +80,7 @@ export function Drapes(side: CurtainSide) {
   const refs = useRef<(THREE.Mesh | null)[]>([]), open = useRef(useHome.getState().drawn[id] ? 1 : parked);
   // From the wall's local space to the world.
   const at = useMemo((): [number, number, number] => (wall.axis === "x" ? [o.at, 1.55, wall.c + k * 0.35] : [wall.c - k * 0.35, 1.55, o.at]), [wall, o, k]);
-  // The stairwell is roped off, so one long cord by the rope works all three of its windows.
+  // The stairwell windows are out of reach, so one long cord by the first step works both of its windows.
   const cord = stairwell[id] ?? (id === KITCHEN ? KITCHEN_CORD : at);
   useInteractable({
     id: `curtain-${id}`, label: () => `${useHome.getState().drawn[id] ? "Open" : "Close"} the ${id in stairwell ? "stairwell " : ""}curtains`, at: cord, radius: id in stairwell ? 1.1 : 1.35, rooms: id in stairwell ? ["hall", "stairs"] : [room],

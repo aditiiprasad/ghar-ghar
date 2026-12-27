@@ -6,7 +6,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { useGame } from "@/store/game";
 import { runtime } from "@/store/runtime";
 import { useSettings } from "@/store/settings";
-import { roomById } from "@/config/house";
+import { roomById, STOREY } from "@/config/house";
 import { Batch } from "./lib/Batch";
 import { Ball } from "./lib/primitives";
 import { lampLevel, updateRoomLight } from "./lib/roomLight";
@@ -79,8 +79,9 @@ export function Sky() {
     const L = sun.current!;
     const fx = Math.round(r.pos.x), fz = Math.round(r.pos.z);
     const px = g.phase === "playing" ? fx : 0, pz = g.phase === "playing" ? fz : -3;
-    L.position.set(px + dir.x * 26, dir.y * 26, pz + dir.z * 26);
-    L.target.position.set(px, 0, pz);
+    const up = r.level * STOREY;
+    L.position.set(px + dir.x * 26, up + dir.y * 26, pz + dir.z * 26);
+    L.target.position.set(px, up, pz);
     L.target.updateMatrixWorld();
     L.color.copy(pal.sunDay).lerp(pal.sunDusk, dusk).lerp(pal.moon, n);
     L.intensity = (2.3 - n * 1.6) * (wet ? 0.5 : 1);
@@ -92,9 +93,9 @@ export function Sky() {
     // A single warm lamp follows her from room to room: cheap, and no shader recompiles.
     const sleeping = g.activity?.pose === "sleep";
     const p = lamp.current!;
-    const [x0, z0, x1, z1] = roomById[r.room].rects[0];
+    const [x0, z0, x1, z1] = r.level ? [r.pos.x, r.pos.z, r.pos.x, r.pos.z] : roomById[r.room].rects[0];
     const porch = r.room === "lawn";
-    p.position.y = porch ? 2.1 : 2.5;
+    p.position.y = up + (porch ? 2.1 : 2.5);
     p.position.x += ((porch ? -3.47 : (x0 + x1) / 2) - p.position.x) * Math.min(1, dt * 4);
     p.position.z += ((porch ? 1.9 : (z0 + z1) / 2) - p.position.z) * Math.min(1, dt * 4);
     updateRoomLight(dt, n, r.room);
@@ -153,7 +154,7 @@ function Weather() {
       else a.setX(i, a.getX(i) + Math.sin(clock.elapsedTime + i) * 0.006);
     }
     a.needsUpdate = true;
-    o.position.set(runtime.pos.x, 0, runtime.pos.z);
+    o.position.set(runtime.pos.x, runtime.level * STOREY, runtime.pos.z);
   });
   return (
     <group ref={box} visible={false}>

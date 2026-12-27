@@ -2,6 +2,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { STOREY } from "@/config/house";
 import { useGame } from "@/store/game";
 import { runtime } from "@/store/runtime";
 import { useSettings } from "@/store/settings";
@@ -87,7 +88,7 @@ export function CameraRig() {
       c.pitch += (Math.min(1.35, r.cam.pitch + lift) - c.pitch) * rate(act ? 5 : 12);
       c.dist += (dist - c.dist) * rate(5);
       const h = Math.cos(c.pitch) * c.dist;
-      cam.position.set(c.look.x + Math.sin(c.yaw) * h, Math.max(0.3, c.look.y + Math.sin(c.pitch) * c.dist), c.look.z + Math.cos(c.yaw) * h);
+      cam.position.set(c.look.x + Math.sin(c.yaw) * h, Math.max((r.pos.y < r.level * STOREY ? 0 : r.level * STOREY) + 0.3, c.look.y + Math.sin(c.pitch) * c.dist), c.look.z + Math.cos(c.yaw) * h);
       cam.lookAt(c.look);
       // After a drink the room sways a little. Skipped for visitors who asked for less motion.
       if (r.tipsy > 0.01 && !calm) { const w = Math.min(1, r.tipsy * 1.3), t = clock.elapsedTime; cam.rotateZ(0.045 * w * Math.sin(t * 1.15)); cam.rotateX(0.012 * w * Math.sin(t * 1.7)); }

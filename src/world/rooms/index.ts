@@ -16,4 +16,5 @@ export const roomModules: LazyExoticComponent<ComponentType>[] = [
   lazy(() => import("./Hall")),
   lazy(() => import("./Pool")),
   lazy(() => import("./Yard")),
+  lazy(() => import("./Upstairs")),
 ];

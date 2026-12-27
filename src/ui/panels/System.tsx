@@ -1,6 +1,6 @@
 "use client";
 import { achievements, type AchievementId } from "@/config/achievements";
-import { roomById, type RoomId } from "@/config/house";
+import { roomById, STOREY, upperRooms, type RoomId } from "@/config/house";
 import { useGame } from "@/store/game";
 import { runtime } from "@/store/runtime";
 import { useSettings } from "@/store/settings";
@@ -41,13 +41,13 @@ export function MapPanel() {
   const go = (id: RoomId) => {
     const g = useGame.getState();
     if (g.activity) endActivity(true);
-    const [x, z, h] = roomById[id].spawn;
-    runtime.teleport = [x, z, h];
+    const { spawn: [x, z, h], level = 0 } = roomById[id];
+    runtime.teleport = [x, z, h, level * STOREY];
     runtime.cam.yaw = h + Math.PI;
     sfx("collect");
     g.open(null);
   };
-  return <Window title="The house" className="w-map"><p className="lead">Pick a room to hop there.</p><FloorPlan labels onPick={go} /></Window>;
+  return <Window title="The house" className="w-map"><p className="lead">Pick a room to hop there.</p><div className="map-floors">{[...upperRooms].reverse().map((r) => <button key={r.id} className="btn" onClick={() => go(r.id)}>{r.name}</button>)}</div><FloorPlan labels onPick={go} /></Window>;
 }
 
 export function AchievementList() {

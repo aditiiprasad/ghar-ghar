@@ -8,7 +8,6 @@ import { runtime } from "@/store/runtime";
 import { startActivity, type Activity } from "./activities";
 import { startDisco, stopDisco } from "./audio/disco";
 import { sfx } from "./audio/engine";
-import { ruko } from "./ruko";
 
 /** Everyday actions, shared by rooms and UI. */
 const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
@@ -139,15 +138,6 @@ export const emote = (pose: Activity["pose"], face: Activity["face"], duration =
 };
 
 export const tryGate = () => { sfx("error"); emote("sad", "wow", 1.6, pick(gateLines)); };
-
-let lastStairs = -100;
-export const tryStairs = (asked = false) => {
-  const now = performance.now() / 1000;
-  if ((!asked && now - lastStairs < 8) || g().activity) return;
-  lastStairs = now;
-  g().unlock("upstairs");
-  ruko();
-};
 
 /** Laptop chat says "Start Working": the lid closes, the camera swings round, and she gets on with it. */
 export const startWork = () => {

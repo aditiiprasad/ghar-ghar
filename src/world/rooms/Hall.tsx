@@ -1,16 +1,12 @@
 "use client";
-import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import type { Group } from "three";
+import { useMemo } from "react";
 import { photos } from "@/config/profile";
 import { useGame } from "@/store/game";
 import { useInteractable } from "@/systems/interactions";
-import { tryStairs } from "@/systems/routines";
 import { OnWall } from "../house/Walls";
 import { Batch } from "../lib/Batch";
-import { chrome } from "../lib/materials";
-import { Ball, Box, Cyl, Plane, Strand } from "../lib/primitives";
-import { sign, tex } from "../lib/textures";
+import { Box, Cyl, Plane, Strand } from "../lib/primitives";
+import { tex } from "../lib/textures";
 import { PotPlant } from "../outdoors/plants";
 import { Gallery, photoClick } from "../decor/Pictures";
 import { brass, cloth, teak } from "../lib/finishes";
@@ -51,37 +47,15 @@ function Photo({ z }: { z: number }) {
   return <OnWall id="hall-west"><group {...click}><Frame p={[5.8, 1.66, z]} r={[0, Math.PI / 2, 0]} s={[0.85, 0.85]} map={map} frame="#6d3f26" /></group></OnWall>;
 }
 
-/** The staircase. The second floor is not built yet: replace the barrier when it is. */
+/** Foot of the staircase, open to the gallery on one side and the garden on the other. The flights are in house/Stairs. */
 export function Stairs() {
-  const holo = useRef<Group>(null);
-  const here = useGame((s) => s.room === "stairs" && s.phase === "playing");
-  useInteractable({ id: "stairs", label: "Climb the stairs", at: [6.98, 1.35, -5.9], radius: 1.6, rooms: ["hall", "stairs"], action: () => tryStairs(true) });
-  useEffect(() => { if (here) tryStairs(); }, [here]);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime, g = holo.current!;
-    g.position.y = 2.15 + Math.sin(t * 1.2) * 0.02;
-  });
-  const steps = 13, run = 5.2 / steps, rise = 2.7 / steps;
   return (
-    <Room id="stairs" solid={[[5.6, -5.75, 8.4, 0]]}>
+    <Room id="stairs">
       <Batch>
-        {Array.from({ length: steps }, (_, i) => (
-          <group key={i}>
-            <Box s={[2.4, rise * (i + 1), run + 0.01]} b={0} p={[6.98, (rise * (i + 1)) / 2, -5.5 + i * run]} c="#fff7ea" rough={0.7} />
-            <Box s={[2.4, 0.05, run + 0.06]} b={0.02} p={[6.98, rise * (i + 1), -5.5 + i * run - 0.02]} {...teak()} />
-            <Box s={[1.1, 0.012, run + 0.04]} b={0} p={[6.98, rise * (i + 1) + 0.028, -5.5 + i * run - 0.02]} c={i % 2 ? "#8c3a2b" : "#96452f"} rough={1} />
-            {[-1, 1].map((k) => <Cyl key={k} s={[0.018, 0.018, 0.85]} p={[6.98 + k * 1.12, rise * (i + 1) + 0.42, -5.5 + i * run]} c="#e4e9f7" {...chrome} seg={8} />)}
-          </group>
-        ))}
-        {[-1, 1].map((k) => <Strand key={k} pts={[[6.98 + k * 1.12, rise + 0.86, -5.7], [6.98 + k * 1.12, 2.1, -3], [6.98 + k * 1.12, 2.7 + 0.86, -0.5]]} w={0.035} c="#6d3f26" rough={0.35} />)}
-        {/* velvet rope */}
-        {[-1, 1].map((k) => <group key={k} position={[6.98 + k * 0.85, 0, -5.95]}><Cyl s={[0.13, 0.15, 0.04]} p={[0, 0.02, 0]} c="#f1d58a" {...chrome} /><Cyl s={[0.02, 0.02, 0.85]} p={[0, 0.44, 0]} c="#f1d58a" {...chrome} /><Ball s={0.05} p={[0, 0.9, 0]} c="#f1d58a" {...chrome} /></group>)}
-        <Strand pts={[[6.13, 0.8, -5.95], [6.5, 0.6, -5.95], [6.98, 0.53, -5.95], [7.46, 0.6, -5.95], [7.83, 0.8, -5.95]]} w={0.035} c="#8c3a2b" rough={0.9} />
+        {/* one marble step down to the garden */}
+        <Box s={[0.5, 0.05, 1.5]} b={0.015} p={[5.5, 0.005, -5.78]} c="#efe9dd" rough={0.3} />
+        <PotPlant p={[7.65, 0, -4.6]} k={1.15} pot="#b5673f" />
       </Batch>
-      <group ref={holo} position={[6.98, 2.15, -5.3]} rotation={[0, Math.PI, 0]}>
-        <Plane s={[1.9, 0.62]} c="#ffffff" map={sign("soon", 768, 250, { bg: "#8c3a2b", fg: "#fff3dc", lines: ["Coming Soon"], size: 96, font: "display", border: "#f4e7d2" })} glow={0.55} />
-        <Box s={[2, 0.72, 0.03]} p={[0, 0, -0.03]} c="#f4e7d2" />
-      </group>
     </Room>
   );
 }

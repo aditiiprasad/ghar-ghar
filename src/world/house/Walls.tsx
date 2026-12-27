@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import { DoubleSide, MeshBasicMaterial, type Group } from "three";
-import { roomById, WALL_H, WALL_T, walls, type Opening, type RoomId, type WallDef } from "@/config/house";
+import { roomById, STOREY, WALL_H, WALL_T, walls, type Opening, type RoomId, type Side, type WallDef } from "@/config/house";
 import { useGame } from "@/store/game";
 import { runtime } from "@/store/runtime";
 import { sfx } from "@/systems/audio/engine";
@@ -22,44 +22,56 @@ const glowFor = (room: RoomId) => {
   if (!glows.has(room)) glows.set(room, new MeshBasicMaterial({ color: "#ffc983", transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
   return glows.get(room)!;
 };
-const indoorSide = (w: WallDef) => w.sides.find((s): s is RoomId => s !== "out" && roomById[s].indoor)!;
+const indoorSide = (w: WallDef) => w.sides.find((s): s is RoomId => s !== "out" && s !== "stone" && roomById[s].indoor)!;
 /** Side 0 is local -z, side 1 local +z. */
-const localSides = (w: WallDef): WallDef["sides"] => (w.axis === "x" ? w.sides : [w.sides[1], w.sides[0]]);
+const localSides = (w: WallDef): [Side, Side] => (w.axis === "x" ? w.sides : [w.sides[1], w.sides[0]]);
 
 /** Does this wall stand between the camera and Aditi? */
-function blocks(w: WallDef) {
+function blocks(w: WallDef, base: number) {
   const { pos: p, cam } = runtime;
   const [cc, pc, ca, pa] = w.axis === "x" ? [cam.z, p.z, cam.x, p.x] : [cam.x, p.x, cam.z, p.z];
   if ((cc - w.c) * (pc - w.c) >= 0) return false;
+  // Close behind the lens a wall fills the picture even when the line to her passes its end.
+  const slack = w.bare && Math.abs(cc - w.c) < 3 ? 2.6 : 1.1;
   const t = (w.c - cc) / (pc - cc);
-  const along = ca + (pa - ca) * t, height = cam.y + (0.15 - cam.y) * t;
-  return height < WALL_H + 0.15 && along > w.from - 1.1 && along < w.to + 1.1;
+  const along = ca + (pa - ca) * t, top = cam.y - base, height = top + (0.15 - top) * t;
+  return height < WALL_H + 0.15 && along > w.from - slack && along < w.to + slack;
 }
 
-/** Dollhouse walls: whichever wall is in the way sinks into the floor. */
-export function Walls() {
-  const refs = useRef<Record<string, Group | null>>({});
+const GROUND = [0];
+/**
+ * Dollhouse walls: whichever wall is in the way sinks into the floor. One set
+ * serves every storey in `levels` and stands on whichever of them she is on.
+ */
+export function Walls({ list = walls, levels = GROUND }: { list?: WallDef[]; levels?: number[] }) {
+  const refs = useRef<Record<string, Group | null>>({}), root = useRef<Group>(null), ground = levels === GROUND;
   useFrame((_, dt) => {
-    breeze.value += dt;
+    const level = runtime.level, here = levels.includes(level);
+    root.current!.visible = here || ground;
+    if (!here && !ground) return;
+    const base = here ? level * STOREY : 0;
+    root.current!.position.y = base;
+    if (ground) breeze.value += dt;
     const lit = runtime.inside ? 0 : runtime.night * 0.62;
-    glows.forEach((m, room) => { m.opacity += (lit * (lampLevel[room] ?? 1) - m.opacity) * Math.min(1, dt * 4); m.visible = m.opacity > 0.01; });
+    if (ground) glows.forEach((m, room) => { m.opacity += (lit * (lampLevel[room] ?? 1) - m.opacity) * Math.min(1, dt * 4); m.visible = m.opacity > 0.01; });
     const playing = useGame.getState().phase === "playing";
-    for (const w of walls) {
+    for (const w of list) {
       const now = runtime.wallUp[w.id] ?? 1;
-      const next = now + ((playing && blocks(w) ? LOW : 1) - now) * Math.min(1, dt * 9);
+      const next = now + ((here && playing && blocks(w, base) ? LOW : 1) - now) * Math.min(1, dt * 9);
       runtime.wallUp[w.id] = next;
       const g = refs.current[w.id];
-      if (g) g.scale.y = next;
+      // From upstairs only the outer walls of the ground floor can be seen.
+      if (g) { g.scale.y = next; g.visible = here || w.sides.includes("out") || w.sides.includes("garden"); }
     }
   });
-  return walls.map((w) => (
+  return <group ref={root}>{list.map((w) => (
     <group key={w.id} ref={(g) => { refs.current[w.id] = g; }} position={w.axis === "x" ? [0, 0, w.c] : [w.c, 0, 0]} rotation={[0, w.axis === "x" ? 0 : -Math.PI / 2, 0]}>
       <Batch><WallBody wall={w} /></Batch>
-      {w.openings.filter((o) => o.kind === "window").map((o) => <mesh key={`g${o.at}`} material={glowFor(indoorSide(w))} position={[o.at, (HEAD + SILL) / 2, 0]} renderOrder={2}><planeGeometry args={[o.width, HEAD - SILL]} /></mesh>)}
+      {!w.bare && w.openings.filter((o) => o.kind === "window").map((o) => <mesh key={`g${o.at}`} material={glowFor(indoorSide(w))} position={[o.at, (HEAD + SILL) / 2, 0]} renderOrder={2}><planeGeometry args={[o.width, HEAD - SILL]} /></mesh>)}
       {curtainSides(w, localSides(w)).map((s) => <Drapes key={`${s.room}${s.o.at}`} {...s} />)}
-      {w.openings.filter((o) => o.kind === "door").map((o) => <Door key={o.at} wall={w} o={o} />)}
+      {w.openings.filter((o) => o.kind === "door").map((o) => (o.color === "glass" ? <GlassDoors key={o.at} wall={w} o={o} levels={levels} /> : <Door key={o.at} wall={w} o={o} levels={levels} />))}
     </group>
-  ));
+  ))}</group>;
 }
 
 /**
@@ -125,19 +137,23 @@ function DoorFrame({ o }: { o: Opening }) {
   );
 }
 
-/** Swings open, away from her, whenever she comes close. */
-function Door({ wall: w, o }: { wall: WallDef; o: Opening }) {
-  const ref = useRef<Group>(null);
-  const open = useRef(false);
-  const dir = useRef(1);
+interface DoorProps { wall: WallDef; o: Opening; levels: number[] }
+/** Swings open, away from her, whenever she comes close. `turn` receives the angle. */
+function useSwing({ wall: w, o, levels }: DoorProps, turn: (angle: number) => void) {
+  const open = useRef(false), dir = useRef(1), angle = useRef(0);
   useFrame((_, dt) => {
     const { pos: p } = runtime;
     const [across, along] = w.axis === "x" ? [p.z - w.c, p.x - o.at] : [-(p.x - w.c), p.z - o.at];
-    const near = Math.abs(across) < 1.35 && Math.abs(along) < o.width / 2 + 0.55;
+    const near = levels.includes(runtime.level) && Math.abs(across) < 1.35 && Math.abs(along) < o.width / 2 + 0.55;
     if (near !== open.current) { if (near) dir.current = across > 0 ? 1 : -1; open.current = near; sfx("door"); }
-    const g = ref.current!;
-    g.rotation.y += ((near ? dir.current * 1.75 : 0) - g.rotation.y) * Math.min(1, dt * 7);
+    angle.current += ((near ? dir.current * 1.75 : 0) - angle.current) * Math.min(1, dt * 7);
+    turn(angle.current);
   });
+}
+
+function Door(props: DoorProps) {
+  const { o } = props, ref = useRef<Group>(null);
+  useSwing(props, (a) => { ref.current!.rotation.y = a; });
   const W = o.width - 0.1, wood = o.color === "main" ? teak() : walnut();
   return (
     <group ref={ref} position={[o.at - o.width / 2 + 0.05, 0, 0]}>
@@ -154,6 +170,21 @@ function Door({ wall: w, o }: { wall: WallDef; o: Opening }) {
       </Batch>
     </group>
   );
+}
+
+/** Two glazed leaves with dark frames, for the balconies. */
+function GlassDoors(props: DoorProps) {
+  const { o } = props, refs = useRef<(Group | null)[]>([]), W = o.width / 2 - 0.05, H = DOOR_H - 0.06, frame = { c: trim, rough: 0.35, b: 0.006 };
+  useSwing(props, (a) => refs.current.forEach((g, i) => { if (g) g.rotation.y = i ? -a : a; }));
+  return [1, -1].map((k, i) => (
+    <group key={k} ref={(g) => { refs.current[i] = g; }} position={[o.at - k * (o.width / 2 - 0.04), 0, 0]}>
+      <Batch>
+        {[0.04, W - 0.04].map((x) => <Box key={x} s={[0.08, H, 0.05]} p={[k * x, H / 2 + 0.02, 0]} {...frame} />)}{[0.09, 0.8, H - 0.03].map((y) => <Box key={y} s={[W, y < 0.1 ? 0.16 : 0.07, 0.05]} p={[k * W / 2, y, 0]} {...frame} />)}
+        <Box s={[W - 0.1, H - 0.1, 0.014]} b={0} p={[k * W / 2, H / 2, 0]} c="#d8ecec" opacity={0.24} rough={0.05} />
+        {[-1, 1].map((s) => <Box key={s} s={[0.022, 0.26, 0.022]} b={0.008} p={[k * (W - 0.04), 1.05, s * 0.045]} {...brass} />)}
+      </Batch>
+    </group>
+  ));
 }
 
 /** Pictures, shelves and tall furniture that must vanish with the wall behind them. */

@@ -1,4 +1,4 @@
-import type { RoomId } from "@/config/house";
+import type { RoomId, Side } from "@/config/house";
 import { mat } from "../lib/materials";
 import { paint, tex } from "../lib/textures";
 
@@ -8,7 +8,7 @@ const outside = () => paint("outside", 128, 256, (c, w, h) => {
 }, true);
 
 /** Warm painted plaster, one tone per room, and stone tiles where it gets wet. */
-export const wallMaterial = (room: RoomId | "out") => {
+export const wallMaterial = (room: Side) => {
   const p = (c: string) => mat("#ffffff", { map: tex.plaster(c), rough: 0.95 });
   switch (room) {
     case "living": return p("#f3e5c6");
@@ -18,6 +18,7 @@ export const wallMaterial = (room: RoomId | "out") => {
     case "stairs": return p("#f3e5c6");
     case "bedroom": return p("#f1dcc3");
     case "study": return p("#8fb0a4");
+    case "stone": return mat("#ffffff", { map: tex.stoneTile(), rough: 0.55 });
     default: return mat("#ffffff", { map: outside(), rough: 0.9 });
   }
 };

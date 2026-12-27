@@ -1,4 +1,4 @@
-import { rooms, pool, type Rect } from "@/config/house";
+import { rooms, pool, stair, terrace, type Rect } from "@/config/house";
 import { Batch } from "../lib/Batch";
 import { mat } from "../lib/materials";
 import { tex } from "../lib/textures";
@@ -20,6 +20,18 @@ const floorFor: Record<string, () => [ReturnType<typeof mat>, number] | null> = 
   wash: () => [mat("#ffffff", { map: tex.checker("#b9a184", "#efe6d6"), rough: 0.25 }), 1.1],
   yard: () => [mat("#ffffff", { map: tex.paving("#d8d0c0", "#bdb3a0"), rough: 0.9 }), 0.7],
 };
+
+/** Marble, wood and tile again for an upper storey, leaving the stairwell open. Local height 0. */
+export function StoreyFloor() {
+  const open: [ReturnType<typeof mat>, number] = [mat("#ffffff", { map: tex.paving("#dcb08a", "#b98863"), rough: 0.85 }), 0.8];
+  return (
+    <>
+      {inlayRects.map((q, i) => <mesh key={`i${i}`} geometry={meterFloor(...q)} material={mat("#2b2826", { rough: 0.2 })} receiveShadow position={[0, 0.008, 0]} />)}
+      {rooms.filter((r) => r.indoor).flatMap((r) => { const f = floorFor[r.id]()!; return r.rects.map(([a, b, c, d], i) => <mesh key={r.id + i} geometry={meterFloor(a, b, c, r.id === "stairs" ? stair.z0 : d, f[1])} material={f[0]} receiveShadow position={[0, 0.004, 0]} />); })}
+      <mesh geometry={meterFloor(...terrace, open[1])} material={open[0]} receiveShadow position={[0, 0.004, 0]} />
+    </>
+  );
+}
 
 export function Floors() {
   const deck = mat("#ffffff", { map: tex.paving("#e6d2b4", "#c9ad88"), rough: 0.85 });

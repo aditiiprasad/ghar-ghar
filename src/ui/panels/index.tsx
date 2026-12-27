@@ -2,6 +2,7 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { useGame, type Panel } from "@/store/game";
 import { BarMenu, PartyPanel } from "./Bar";
+import { Contribute } from "./Contribute";
 import { Landline } from "./Landline";
 import { ParrotMenu } from "./Parrot";
 import { Letter } from "./Letter";
@@ -18,7 +19,7 @@ const Laptop = lazy(() => import("../laptop/Laptop").then((m) => ({ default: m.L
 /** Panel type -> component. Add an entry to `Panel` in store/game.ts and one here. */
 const registry: { [K in Panel["type"]]: ComponentType<{ id: string }> } = {
   letter: Letter, laptop: Laptop, project: ProjectPanel, wardrobe: Wardrobe, fridge: Fridge, cook: Cook,
-  pause: Pause, map: MapPanel, radio: RadioPanel, bar: BarMenu, party: PartyPanel, landline: Landline, parrot: ParrotMenu, awards: Awards, books: Books, paint: Paint, photo: Photo,
+  pause: Pause, map: MapPanel, radio: RadioPanel, bar: BarMenu, party: PartyPanel, landline: Landline, contribute: Contribute, parrot: ParrotMenu, awards: Awards, books: Books, paint: Paint, photo: Photo,
 };
 
 export function Panels() {

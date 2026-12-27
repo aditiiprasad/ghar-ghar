@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { RoomId } from "@/config/house";
+import { roomById, type RoomId } from "@/config/house";
 import { achievements, type AchievementId } from "@/config/achievements";
 import { butterflies } from "@/config/collectibles";
 import { adoptOldSave } from "./legacy";
@@ -11,7 +11,7 @@ export type TvRoom = "living" | "bedroom";
 export type Panel =
   | { type: "letter" } | { type: "laptop" } | { type: "project"; id: string } | { type: "wardrobe" }
   | { type: "fridge" } | { type: "cook" } | { type: "pause" } | { type: "map" } | { type: "radio" }
-  | { type: "bar" } | { type: "parrot" } | { type: "awards" } | { type: "books" } | { type: "paint" } | { type: "photo"; id: string } | { type: "party" } | { type: "landline" };
+  | { type: "bar" } | { type: "parrot" } | { type: "awards" } | { type: "books" } | { type: "paint" } | { type: "photo"; id: string } | { type: "party" } | { type: "landline" } | { type: "contribute"; id: string };
 
 export interface Needs { hunger: number; energy: number; hygiene: number; fun: number }
 export interface Toast { id: number; kind: "award" | "info"; title: string; note?: string }
@@ -87,7 +87,8 @@ export const useGame = create<Game>()(
       enterRoom: (room) => {
         const visited = get().visited.includes(room) ? get().visited : [...get().visited, room];
         set({ room, visited });
-        if (visited.length >= 11) get().unlock("explorer");
+        if (visited.length >= Object.keys(roomById).length) get().unlock("explorer");
+        if (room === "roof") get().unlock("upstairs");
       },
       find: (id) => {
         if (get().found.includes(id)) return;

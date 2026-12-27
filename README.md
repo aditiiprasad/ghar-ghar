@@ -19,12 +19,15 @@ Built with Next.js, React Three Fiber and zustand. The rooms, furniture and peop
 | ![Bedroom](docs/screenshots/bedroom.jpg) Bedroom | ![Study](docs/screenshots/study.jpg) Study |
 | ![Skills cupboard](docs/screenshots/skills.jpg) Skills, falling out of a cupboard | ![Project](docs/screenshots/project.jpg) A project, up close |
 | ![Television](docs/screenshots/tv.jpg) Live weather on channel 7 | ![Party](docs/screenshots/party.jpg) Party |
+| ![Staircase](docs/screenshots/staircase.jpg) Stairs, open to the gallery and the garden | ![First floor](docs/screenshots/first-floor.jpg) An empty floor, looking for ideas |
+| ![Rooftop](docs/screenshots/rooftop.jpg) Rooftop | |
 | ![Tulsi puja](docs/screenshots/tulsi.jpg) Tulsi puja | <img src="docs/screenshots/phone.jpg" alt="On a phone" width="220"> On a phone |
 
 ## Features
 
 **The house**
 - Front lawn, side garden, living room, kitchen, washroom, photo gallery, staircase, bedroom, study, pool and a mystery yard
+- Two empty floors with balconies above it, each with a board where visitors can suggest furniture, decoration or a design, and a rooftop
 - Working doors, curtains, light switches and mirrors, and a day that turns into night
 - Food, energy, freshness and fun to look after, a wardrobe, things to collect and achievements
 
@@ -120,7 +123,7 @@ flowchart LR
 ```
 
 - **Two kinds of state.** Positions, camera and stick input change every frame, so they live in a plain object (`src/store/runtime.ts`) and never re-render React. Everything the interface shows lives in zustand.
-- **The floor plan is data.** `src/config/house.ts` lists rooms, walls, doors and windows. Walls, floors, collisions and the minimap are all built from it.
+- **The floor plan is data.** `src/config/house.ts` lists rooms, walls, doors and windows. Walls, floors, collisions and the minimap are all built from it. The first and second floor reuse the ground floor's plan (`upperWalls`), and one set of rooms serves both.
 - **One way to use things.** Every object registers with `useInteractable`. The nearest one in reach shows its label, and E or the hand button runs it.
 - **Few draw calls.** `Batch` merges the still meshes of a room, and rooms out of sight are not drawn.
 - **One sound at a time.** Radio, TV, party and puja take turns on a shared stage (`src/systems/audio/stage.ts`).

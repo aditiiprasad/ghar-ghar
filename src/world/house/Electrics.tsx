@@ -20,7 +20,7 @@ const boards: { room: RoomId; wall: string; p: V3; r: number; lamp?: V3 }[] = [
   { room: "kitchen", wall: "kitchen-north", p: [-0.72, 1.3, -5.1], r: 0 },
   { room: "wash", wall: "living-east", p: [2.24, 1.3, -12.32], r: Math.PI / 2 },
   { room: "hall", wall: "mid-hall", p: [6.05, 1.3, -13.04], r: 0 },
-  { room: "stairs", wall: "stairs-west", p: [5.76, 1.3, -6.15], r: Math.PI / 2 },
+  { room: "stairs", wall: "east-hall", p: [8.2, 1.3, -6.3], r: -Math.PI / 2 },
   { room: "bedroom", wall: "mid-bed", p: [-2.7, 1.3, -13.24], r: Math.PI },
   { room: "study", wall: "mid-study", p: [0.12, 1.3, -13.24], r: Math.PI },
 ];

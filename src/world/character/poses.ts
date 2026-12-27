@@ -85,7 +85,6 @@ const poses = {
     set(f, "footL", 0.06 * sin(t * 2.2)); set(f, "spine", -0.06 + 0.02 * sin(t * 1.7));
   },
   watch: (f: Frame, i: PoseInput) => { poses.sit(f, i); set(f, "armR", -0.75, 0.1, -0.06); set(f, "elbowR", -0.95); set(f, "neck", 0.04, 0.05 * sin(i.t * 0.7)); },
-  swing: (f: Frame, i: PoseInput) => { poses.sit(f, i); const s = sin(i.t * 1.7); f.pitch = -0.1 * s; set(f, "kneeL", 1.2 + 0.35 * s); set(f, "kneeR", 1.2 + 0.35 * s); arms(f, -0.3, 0.3, -1.1); },
   play: (f: Frame, i: PoseInput) => { seated(f); set(f, "armL", -0.7, -0.25, 0.05); set(f, "armR", -0.7, 0.25, -0.05); set(f, "elbowL", -1.1, 0, 0.05 * sin(i.t * 16)); set(f, "elbowR", -1.1, 0, 0.05 * sin(i.t * 19)); set(f, "spine", 0.18, 0, 0.05 * sin(i.t * 2)); set(f, "neck", 0.05); },
   type: (f: Frame, i: PoseInput) => { seated(f); set(f, "armL", -0.85, -0.12, 0.02); set(f, "armR", -0.85, 0.12, -0.02); set(f, "elbowL", -0.75 + 0.06 * sin(i.t * 13)); set(f, "elbowR", -0.75 + 0.06 * sin(i.t * 15 + 1)); set(f, "spine", 0.1); set(f, "neck", 0.12, 0.08 * sin(i.t * 0.8)); },
   sleep: (f: Frame, { t }: PoseInput) => {

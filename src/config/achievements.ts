@@ -22,7 +22,7 @@ export const achievements = {
   skills: { title: "It All Falls Out", note: "Opened the skills cupboard" },
   work: { title: "Clocked In", note: "Did an honest minute of work" },
   squeaky: { title: "Squeaky Clean", note: "Brushed, washed and showered" },
-  upstairs: { title: "Impatient", note: "Tried the stairs anyway" },
+  upstairs: { title: "Top Of The World", note: "Climbed all the way to the roof" },
   butterflies: { title: "Butterfly Effect", note: "Found all 8 butterflies" },
 } as const;
 export type AchievementId = keyof typeof achievements;

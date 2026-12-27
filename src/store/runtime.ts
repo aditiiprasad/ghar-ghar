@@ -14,6 +14,8 @@ export const runtime = {
   splash: 0,
   room: "lawn" as RoomId,
   inside: false,
+  /** storey she is on: 0 = ground, 3 = roof */
+  level: 0,
   cam: { yaw: 0.35, pitch: 0.3, dist: 5.6, x: 0, y: 3, z: 12, lastInput: -10 },
   /** 0..24 */
   hour: 9.5,
@@ -22,7 +24,8 @@ export const runtime = {
   activityTime: 0,
   /** 0 = sober, 1 = the floor is moving. Fades by itself. */
   tipsy: 0,
-  teleport: null as null | [number, number, number],
+  /** x, z, heading and, for the upper floors, height */
+  teleport: null as null | [number, number, number, number?],
   /** wall id -> 1 standing .. 0 lowered */
   wallUp: {} as Record<string, number>,
   /** screen position of Aditi's head, for speech bubbles */

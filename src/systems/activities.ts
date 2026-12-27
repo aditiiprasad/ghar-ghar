@@ -1,3 +1,4 @@
+import { STOREY } from "@/config/house";
 import { useGame } from "@/store/game";
 import { runtime } from "@/store/runtime";
 import type { PoseName } from "@/world/character/poses";
@@ -46,7 +47,7 @@ export function endActivity(finished = false) {
   if (!a) return;
   if (a.locked && !finished) return;
   const back = a.exit ?? origin;
-  if (a.at && back) runtime.teleport = [back[0], back[1], runtime.heading];
+  if (a.at && back) runtime.teleport = [back[0], back[1], runtime.heading, runtime.level * STOREY];
   if (a.cam && savedCam) { runtime.cam.pitch = savedCam.pitch; runtime.cam.dist = savedCam.dist; }
   origin = null;
   useGame.setState({ activity: null, held: null });
